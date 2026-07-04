@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notifications - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-500:#f59e0b;
+        --amber-50: #fffbeb;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.6rem; }
+      .brand-icon {
+        width: 36px; height: 36px;
+        background: var(--blue-500); color: white;
+        border-radius: 8px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: bold;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 700; color: var(--blue-900); }
+
+      .nav-links { display: flex; gap: 0.2rem; align-items: center; }
+      .nav-links a {
+        color: var(--gray-700); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500;
+        padding: 0.4rem 0.8rem; border-radius: 6px;
+        transition: background 0.15s; position: relative;
+      }
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+      .nav-links a.active { background: var(--blue-50); color: var(--blue-500); }
+
+      .nav-badge {
+        position: absolute; top: -4px; right: -4px;
+        background: var(--red-500); color: white;
+        border-radius: 50%; width: 16px; height: 16px;
+        font-size: 0.65rem; display: none;
+        align-items: center; justify-content: center;
+        font-weight: 700;
+      }
+
+      .btn-logout {
+        background: transparent; color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem; border-radius: 6px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+
+      .page-header-left h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+      .page-header-left p { font-size: 0.9rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+      .btn-mark-all {
+        background: var(--blue-50); color: var(--blue-700);
+        border: 1px solid var(--blue-100);
+        padding: 0.5rem 1rem; border-radius: 8px;
+        cursor: pointer; font-size: 0.85rem; font-weight: 600;
+        transition: all 0.15s;
+      }
+      .btn-mark-all:hover { background: var(--blue-500); color: white; border-color: var(--blue-500); }
+
+      /* ── Card ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .card-header-left { display: flex; align-items: center; gap: 0.7rem; }
+
+      .card-header-icon {
+        width: 36px; height: 36px;
+        border-radius: 8px; background: var(--blue-50);
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1rem;
+      }
+
+      .card-header h2 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+
+      .unread-pill {
+        background: var(--red-500); color: white;
+        border-radius: 20px; padding: 0.15rem 0.6rem;
+        font-size: 0.75rem; font-weight: 700;
+        margin-left: 0.5rem;
+      }
+
+      /* ── Notification Items ── */
+      .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        cursor: pointer;
+        transition: background 0.15s;
+        position: relative;
+      }
+
+      .notification-item:last-child { border-bottom: none; }
+      .notification-item:hover { background: var(--gray-50); }
+
+      .notification-item.unread {
+        background: var(--blue-50);
+        border-left: 3px solid var(--blue-500);
+      }
+
+      .notification-item.unread:hover { background: #dbeafe; }
+
+      .notif-dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--blue-500);
+        flex-shrink: 0;
+        margin-top: 0.4rem;
+      }
+
+      .notif-dot.hidden { background: transparent; }
+
+      .notif-icon {
+        width: 40px; height: 40px;
+        border-radius: 10px;
+        display: flex; align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .notif-body { flex: 1; }
+
+      .notif-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 0.25rem;
+      }
+
+      .notif-message {
+        font-size: 0.85rem;
+        color: var(--gray-600, #4b5563);
+        line-height: 1.5;
+        margin-bottom: 0.3rem;
+      }
+
+      .notif-time {
+        font-size: 0.78rem;
+        color: var(--gray-500);
+      }
+
+      .btn-delete {
+        background: transparent; border: none;
+        color: var(--gray-300); cursor: pointer;
+        font-size: 1rem; padding: 0.3rem;
+        border-radius: 6px; flex-shrink: 0;
+        transition: all 0.15s;
+      }
+      .btn-delete:hover { color: var(--red-500); background: var(--red-50); }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+      .empty {
+        text-align: center; color: var(--gray-500);
+        padding: 4rem 2rem;
+      }
+      .empty .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+      .empty p { font-size: 0.95rem; }
+
+      /* ── Notification type colors ── */
+      .notif-appointment { background: var(--blue-50); }
+      .notif-consultation { background: var(--green-50); }
+      .notif-prescription { background: #f5f3ff; }
+      .notif-payment { background: var(--amber-50); }
+      .notif-general { background: var(--gray-100); }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+        .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html" class="active" style="position:relative">
+          🔔 Notifications
+          <span id="nav-badge" class="nav-badge"></span>
+        </a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>🔔 Notifications</h1>
+          <p id="notif-subtitle">Your recent alerts and updates</p>
+        </div>
+        <button class="btn-mark-all" onclick="markAllRead()">✓ Mark all as read</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">🔔</div>
+            <h2>All Notifications <span id="unread-badge" class="unread-pill" style="display:none"></span></h2>
+          </div>
+        </div>
+        <div id="notifications-list" class="loading">Loading...</div>
+      </div>
+
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      const typeConfig = {
+        appointment: { icon: '📅', class: 'notif-appointment' },
+        consultation: { icon: '🩺', class: 'notif-consultation' },
+        prescription: { icon: '💊', class: 'notif-prescription' },
+        payment: { icon: '💳', class: 'notif-payment' },
+        general: { icon: '🔔', class: 'notif-general' }
+      }
+
+      function timeAgo(dateStr) {
+        const now = new Date()
+        const date = new Date(dateStr)
+        const diff = Math.floor((now - date) / 1000)
+        if (diff < 60) return 'Just now'
+        if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
+        if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`
+        return date.toLocaleDateString()
+      }
+
+      async function loadNotifications() {
+        const listEl = document.getElementById('notifications-list')
+
+        try {
+          const response = await fetch('/api/notifications', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const notifications = data.notifications
+          const unreadCount = data.unread_count
+
+          // Update badges
+          if (unreadCount > 0) {
+            document.getElementById('unread-badge').textContent = unreadCount
+            document.getElementById('unread-badge').style.display = 'inline-block'
+            document.getElementById('nav-badge').textContent = unreadCount
+            document.getElementById('nav-badge').style.display = 'flex'
+            document.getElementById('notif-subtitle').textContent = `You have ${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`
+          } else {
+            document.getElementById('unread-badge').style.display = 'none'
+            document.getElementById('nav-badge').style.display = 'none'
+            document.getElementById('notif-subtitle').textContent = 'You are all caught up!'
+          }
+
+          if (notifications.length === 0) {
+            listEl.innerHTML = `
+              <div class="empty">
+                <div class="empty-icon">🔔</div>
+                <p>No notifications yet.<br>We'll let you know when something happens.</p>
+              </div>
+            `
+            return
+          }
+
+          listEl.innerHTML = notifications.map(n => {
+            const config = typeConfig[n.type] || typeConfig.general
+            return `
+              <div class="notification-item ${!n.is_read ? 'unread' : ''}" onclick="markRead(${n.id}, this)">
+                <div class="notif-dot ${n.is_read ? 'hidden' : ''}"></div>
+                <div class="notif-icon ${config.class}">${config.icon}</div>
+                <div class="notif-body">
+                  <div class="notif-title">${n.title}</div>
+                  <div class="notif-message">${n.message}</div>
+                  <div class="notif-time">${timeAgo(n.created_at)}</div>
+                </div>
+                <button class="btn-delete" onclick="deleteNotification(event, ${n.id})" title="Delete">🗑</button>
+              </div>
+            `
+          }).join('')
+
+        } catch (err) {
+          listEl.innerHTML = '<div class="empty"><p style="color:var(--red-500)">Failed to load notifications.</p></div>'
+          console.error(err)
+        }
+      }
+
+      async function markRead(id, element) {
+        if (!element.classList.contains('unread')) return
+        try {
+          await fetch(`/api/notifications/${id}/read`, {
+            method: 'PATCH',
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          loadNotifications()
+        } catch (err) { console.error(err) }
+      }
+
+      async function markAllRead() {
+        try {
+          await fetch('/api/notifications/read-all', {
+            method: 'PATCH',
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          loadNotifications()
+        } catch (err) { console.error(err) }
+      }
+
+      async function deleteNotification(event, id) {
+        event.stopPropagation()
+        try {
+          await fetch(`/api/notifications/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          loadNotifications()
+        } catch (err) { console.error(err) }
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+
+      loadNotifications()
+    </script>
+  </body>
+</html>

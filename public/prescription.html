@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prescriptions - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-50: #fffbeb;
+        --amber-500:#f59e0b;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--blue-500);
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        font-weight: bold;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--blue-900);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 0.2rem;
+      }
+
+      .nav-links a {
+        color: var(--gray-700);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        transition: background 0.15s;
+      }
+
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+
+      .btn-logout {
+        background: transparent;
+        color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.15s;
+      }
+
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+
+      .page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+      }
+
+      .page-header p {
+        font-size: 0.9rem;
+        color: var(--gray-500);
+        margin-top: 0.2rem;
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .card-header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .card-header-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--blue-50);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+      }
+
+      .card-header h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+      }
+
+      .card-body { padding: 1.5rem; }
+
+      /* ── Form Elements ── */
+      .form-group { margin-bottom: 1.2rem; }
+
+      .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 0.4rem;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: var(--gray-900);
+        background: var(--white);
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        font-family: inherit;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+
+      .form-group textarea { resize: vertical; }
+
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+      /* ── Medication Item ── */
+      .medication-item {
+        background: var(--gray-50);
+        border: 1.5px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        position: relative;
+      }
+
+      .medication-item .med-number {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--blue-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.8rem;
+      }
+
+      .btn-remove {
+        position: absolute;
+        top: 0.8rem;
+        right: 0.8rem;
+        background: var(--red-50);
+        color: var(--red-500);
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 0.25rem 0.6rem;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .btn-add-med {
+        background: var(--green-50);
+        color: var(--green-500);
+        border: 1.5px dashed #a7f3d0;
+        border-radius: 10px;
+        padding: 0.8rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        transition: all 0.2s;
+      }
+
+      .btn-add-med:hover {
+        background: #dcfce7;
+        border-color: var(--green-500);
+      }
+
+      /* ── Buttons ── */
+      .btn-primary {
+        background: var(--blue-500);
+        color: white;
+        border: none;
+        padding: 0.8rem 1.5rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        width: 100%;
+        transition: background 0.2s;
+      }
+
+      .btn-primary:hover { background: var(--blue-700); }
+
+      .btn-secondary {
+        background: var(--white);
+        color: var(--gray-700);
+        border: 1.5px solid var(--gray-300);
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+
+      .btn-secondary:hover { background: var(--gray-50); }
+
+      /* ── Messages ── */
+      .message {
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+        display: none;
+      }
+
+      .message.success { background: var(--green-50); color: #166534; border: 1px solid #bbf7d0; display: block; }
+      .message.error { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; display: block; }
+
+      /* ── Prescription List ── */
+      .prescription-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .prescription-item:last-child { border-bottom: none; }
+      .prescription-item:hover { background: var(--gray-50); }
+
+      .prescription-item-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .prescription-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--blue-50);
+        color: var(--blue-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .prescription-info h4 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 0.2rem;
+      }
+
+      .prescription-info p {
+        font-size: 0.82rem;
+        color: var(--gray-500);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .badge-active { background: var(--green-50); color: var(--green-500); border: 1px solid #a7f3d0; }
+      .badge-expired { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+      .badge-cancelled { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; }
+
+      /* ── Prescription Detail ── */
+      .detail-header {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+      }
+
+      .detail-header h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+
+      .detail-header p { font-size: 0.85rem; opacity: 0.85; }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .detail-section h3 {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--blue-700);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--blue-50);
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.4rem 0;
+        font-size: 0.88rem;
+        border-bottom: 1px solid var(--gray-100);
+      }
+
+      .detail-row:last-child { border-bottom: none; }
+      .detail-row .dl { color: var(--gray-500); }
+      .detail-row .dv { color: var(--gray-900); font-weight: 500; text-align: right; }
+
+      .med-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      .med-table th {
+        background: var(--blue-900);
+        color: white;
+        padding: 0.7rem 1rem;
+        text-align: left;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .med-table th:first-child { border-radius: 8px 0 0 0; }
+      .med-table th:last-child { border-radius: 0 8px 0 0; }
+
+      .med-table td {
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid var(--gray-100);
+        color: var(--gray-700);
+      }
+
+      .med-table tr:nth-child(even) td { background: var(--gray-50); }
+      .med-table td:first-child { font-weight: 600; color: var(--gray-900); }
+
+      .warning-box {
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        margin-bottom: 0.8rem;
+      }
+
+      .warning-box.warn { background: var(--amber-50); border-left: 3px solid var(--amber-500); color: #92400e; }
+      .warning-box.contra { background: var(--red-50); border-left: 3px solid var(--red-500); color: #991b1b; }
+      .warning-box.note { background: var(--blue-50); border-left: 3px solid var(--blue-500); color: var(--blue-700); }
+
+      .signature-block {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--gray-200);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .signature-text {
+        font-family: 'Georgia', cursive;
+        font-size: 1.4rem;
+        color: var(--blue-700);
+        font-style: italic;
+      }
+
+      .detail-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .readonly-field {
+        background: var(--gray-50);
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--gray-200);
+        font-size: 0.9rem;
+        color: var(--gray-700);
+      }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+      .empty { text-align: center; color: var(--gray-500); padding: 3rem; font-size: 0.95rem; }
+
+      @media print {
+        .header, .btn-primary, .btn-secondary, .nav-links, .btn-logout, #write-card { display: none !important; }
+        .card { box-shadow: none; border: 1px solid var(--gray-200); }
+      }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+        .form-grid, .form-grid-3, .detail-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <div class="page-header">
+        <div>
+          <h1>💊 Prescriptions</h1>
+          <p id="page-subtitle">View and manage prescriptions</p>
+        </div>
+      </div>
+
+      <!-- Write Prescription (Doctor only) -->
+      <div class="card" id="write-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">✍️</div>
+            <h2>Write Prescription</h2>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="form-group">
+            <label>Select Consultation</label>
+            <select id="consultation-select">
+              <option value="">Loading consultations...</option>
+            </select>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem">
+            <div style="font-size:0.9rem; font-weight:600; color:var(--gray-700)">💊 Medications</div>
+          </div>
+
+          <div id="medications-container"></div>
+          <button class="btn-add-med" onclick="addMedication()">+ Add Medication</button>
+
+          <div class="form-grid" style="margin-bottom:1rem">
+            <div class="form-group">
+              <label>⚠️ Warnings</label>
+              <textarea id="warnings" rows="3" placeholder="Any warnings for this prescription..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>🚫 Contraindications</label>
+              <textarea id="contraindications" rows="3" placeholder="Any contraindications..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea id="presc-notes" rows="3" placeholder="Any additional notes..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Digital Signature (Your Full Name)</label>
+            <input type="text" id="digital-signature" placeholder="e.g. Dr. John Doe">
+          </div>
+
+          <button class="btn-primary" onclick="savePrescription()">💾 Save Prescription</button>
+          <div id="presc-message" class="message"></div>
+        </div>
+      </div>
+
+      <!-- Prescriptions List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">📋</div>
+            <h2 id="list-title">All Prescriptions</h2>
+          </div>
+        </div>
+        <div id="prescriptions-list" class="loading">Loading...</div>
+      </div>
+
+      <!-- Prescription Detail -->
+      <div class="card" id="detail-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">📄</div>
+            <h2>Prescription Details</h2>
+          </div>
+          <button class="btn-secondary" onclick="closeDetail()">✕ Close</button>
+        </div>
+        <div class="card-body">
+          <div id="prescription-detail"></div>
+          <div class="detail-actions">
+            <button class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+            <button class="btn-secondary" onclick="closeDetail()">✕ Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      let medicationCount = 0
+
+      if (user.role === 'doctor') {
+        document.getElementById('write-card').style.display = 'block'
+        document.getElementById('page-subtitle').textContent = 'Write and manage patient prescriptions'
+        loadConsultations()
+        addMedication()
+      }
+
+      async function loadConsultations() {
+        try {
+          const response = await fetch('/api/consultations', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const select = document.getElementById('consultation-select')
+          select.innerHTML = '<option value="">Select a consultation...</option>'
+          data.consultations.forEach(c => {
+            select.innerHTML += `<option value="${c.id}">${c.patient_first_name} ${c.patient_last_name} — ${new Date(c.appointment_date).toLocaleDateString()}</option>`
+          })
+        } catch (err) { console.error(err) }
+      }
+
+      function addMedication() {
+        medicationCount++
+        const container = document.getElementById('medications-container')
+        const div = document.createElement('div')
+        div.className = 'medication-item'
+        div.id = `med-${medicationCount}`
+        div.innerHTML = `
+          <div class="med-number">Medication ${medicationCount}</div>
+          <button class="btn-remove" onclick="removeMedication(${medicationCount})">✕ Remove</button>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Medication Name *</label>
+              <input type="text" id="med-name-${medicationCount}" placeholder="e.g. Amoxicillin">
+            </div>
+            <div class="form-group">
+              <label>Dosage</label>
+              <input type="text" id="med-dosage-${medicationCount}" placeholder="e.g. 500mg">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label>Frequency</label>
+              <input type="text" id="med-frequency-${medicationCount}" placeholder="e.g. 3x per day">
+            </div>
+            <div class="form-group">
+              <label>Duration</label>
+              <input type="text" id="med-duration-${medicationCount}" placeholder="e.g. 7 days">
+            </div>
+            <div class="form-group">
+              <label>Refills</label>
+              <input type="number" id="med-refills-${medicationCount}" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Instructions</label>
+            <input type="text" id="med-instructions-${medicationCount}" placeholder="e.g. Take after meals">
+          </div>
+        `
+        container.appendChild(div)
+      }
+
+      function removeMedication(id) {
+        const el = document.getElementById(`med-${id}`)
+        if (el) el.remove()
+      }
+
+      function collectMedications() {
+        const medications = []
+        document.querySelectorAll('.medication-item').forEach(item => {
+          const id = item.id.replace('med-', '')
+          const name = document.getElementById(`med-name-${id}`)?.value
+          if (name) {
+            medications.push({
+              medication_name: name,
+              dosage: document.getElementById(`med-dosage-${id}`)?.value || null,
+              frequency: document.getElementById(`med-frequency-${id}`)?.value || null,
+              duration: document.getElementById(`med-duration-${id}`)?.value || null,
+              instructions: document.getElementById(`med-instructions-${id}`)?.value || null,
+              refills_allowed: parseInt(document.getElementById(`med-refills-${id}`)?.value) || 0
+            })
+          }
+        })
+        return medications
+      }
+
+      async function savePrescription() {
+        const msgEl = document.getElementById('presc-message')
+        const consultation_id = document.getElementById('consultation-select').value
+        const medications = collectMedications()
+
+        if (!consultation_id) {
+          msgEl.textContent = 'Please select a consultation.'
+          msgEl.className = 'message error'
+          return
+        }
+        if (medications.length === 0) {
+          msgEl.textContent = 'Please add at least one medication.'
+          msgEl.className = 'message error'
+          return
+        }
+
+        try {
+          const response = await fetch('/api/prescriptions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({
+              consultation_id: parseInt(consultation_id),
+              warnings: document.getElementById('warnings').value || null,
+              contraindications: document.getElementById('contraindications').value || null,
+              notes: document.getElementById('presc-notes').value || null,
+              digital_signature: document.getElementById('digital-signature').value || null,
+              medications
+            })
+          })
+          const data = await response.json()
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to save prescription.'
+            msgEl.className = 'message error'
+            return
+          }
+          msgEl.textContent = '✅ Prescription saved successfully!'
+          msgEl.className = 'message success'
+          loadPrescriptions()
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+        }
+      }
+
+      async function loadPrescriptions() {
+        const listEl = document.getElementById('prescriptions-list')
+        listEl.innerHTML = '<div class="loading">Loading...</div>'
+
+        try {
+          const response = await fetch('/api/prescriptions', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const prescriptions = data.prescriptions
+
+          if (prescriptions.length === 0) {
+            listEl.innerHTML = '<div class="empty">💊 No prescriptions yet.</div>'
+            return
+          }
+
+          listEl.innerHTML = prescriptions.map(p => {
+            const name = user.role === 'doctor'
+              ? `${p.patient_first_name} ${p.patient_last_name}`
+              : `Dr. ${p.doctor_first_name} ${p.doctor_last_name}`
+            const initial = name[0].toUpperCase()
+            return `
+              <div class="prescription-item" onclick="viewPrescription(${p.id})">
+                <div class="prescription-item-left">
+                  <div class="prescription-avatar">${initial}</div>
+                  <div class="prescription-info">
+                    <h4>${name}</h4>
+                    <p>📅 ${new Date(p.issue_date).toLocaleDateString()} &nbsp;•&nbsp; ${p.items.length} medication(s)</p>
+                  </div>
+                </div>
+                <span class="badge badge-${p.status}">${p.status}</span>
+              </div>
+            `
+          }).join('')
+        } catch (err) {
+          listEl.innerHTML = '<div class="empty" style="color:var(--red-500)">Failed to load prescriptions.</div>'
+        }
+      }
+
+      async function viewPrescription(id) {
+        try {
+          const response = await fetch(`/api/prescriptions/${id}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const p = data.prescription
+
+          document.getElementById('prescription-detail').innerHTML = `
+            <div class="detail-header">
+              <h2>🏥 TE Medicine — Official Prescription</h2>
+              <p>Issue Date: ${new Date(p.issue_date).toLocaleDateString()} &nbsp;•&nbsp; Status: ${p.status}</p>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-section">
+                <h3>👨‍⚕️ Doctor</h3>
+                <div class="detail-row"><span class="dl">Name</span><span class="dv">Dr. ${p.doctor_first_name} ${p.doctor_last_name}</span></div>
+                <div class="detail-row"><span class="dl">Specialty</span><span class="dv">${p.doctor_specialty || '-'}</span></div>
+                <div class="detail-row"><span class="dl">License</span><span class="dv">${p.doctor_license || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Clinic</span><span class="dv">${p.doctor_clinic || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Email</span><span class="dv">${p.doctor_email || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Phone</span><span class="dv">${p.doctor_phone || '-'}</span></div>
+              </div>
+              <div class="detail-section">
+                <h3>🧑 Patient</h3>
+                <div class="detail-row"><span class="dl">Name</span><span class="dv">${p.patient_first_name} ${p.patient_last_name}</span></div>
+                <div class="detail-row"><span class="dl">Email</span><span class="dv">${p.patient_email || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Phone</span><span class="dv">${p.patient_phone || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Gender</span><span class="dv">${p.patient_gender || '-'}</span></div>
+                <div class="detail-row"><span class="dl">Date of Birth</span><span class="dv">${p.patient_dob ? new Date(p.patient_dob).toLocaleDateString() : '-'}</span></div>
+                <div class="detail-row"><span class="dl">Address</span><span class="dv">${p.patient_address || '-'}</span></div>
+              </div>
+            </div>
+
+            <div class="detail-section" style="margin-bottom:1.5rem">
+              <h3>💊 Medications</h3>
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th>Medication</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Duration</th>
+                    <th>Refills</th>
+                    <th>Instructions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${p.items.map(item => `
+                    <tr>
+                      <td>${item.medication_name}</td>
+                      <td>${item.dosage || '-'}</td>
+                      <td>${item.frequency || '-'}</td>
+                      <td>${item.duration || '-'}</td>
+                      <td>${item.refills_allowed}</td>
+                      <td>${item.instructions || '-'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            ${p.warnings ? `<div class="warning-box warn">⚠️ <strong>Warnings:</strong> ${p.warnings}</div>` : ''}
+            ${p.contraindications ? `<div class="warning-box contra">🚫 <strong>Contraindications:</strong> ${p.contraindications}</div>` : ''}
+            ${p.notes ? `<div class="warning-box note">📝 <strong>Notes:</strong> ${p.notes}</div>` : ''}
+
+            ${p.digital_signature ? `
+            <div class="signature-block">
+              <div>
+                <div style="font-size:0.75rem; color:var(--gray-500); margin-bottom:0.3rem">Digital Signature</div>
+                <div class="signature-text">${p.digital_signature}</div>
+              </div>
+              <span class="badge badge-active">✅ Verified</span>
+            </div>` : ''}
+          `
+
+          document.getElementById('detail-card').style.display = 'block'
+          document.getElementById('detail-card').scrollIntoView({ behavior: 'smooth' })
+        } catch (err) { console.error(err) }
+      }
+
+      function closeDetail() {
+        document.getElementById('detail-card').style.display = 'none'
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+
+      loadPrescriptions()
+    </script>
+  </body>
+</html>

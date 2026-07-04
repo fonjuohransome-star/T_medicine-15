@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payments - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-500:#f59e0b;
+        --amber-50: #fffbeb;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.6rem; }
+      .brand-icon {
+        width: 36px; height: 36px;
+        background: var(--blue-500); color: white;
+        border-radius: 8px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: bold;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 700; color: var(--blue-900); }
+
+      .nav-links { display: flex; gap: 0.2rem; }
+      .nav-links a {
+        color: var(--gray-700); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500;
+        padding: 0.4rem 0.8rem; border-radius: 6px;
+        transition: background 0.15s;
+      }
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+      .nav-links a.active { background: var(--blue-50); color: var(--blue-500); }
+
+      .btn-logout {
+        background: transparent; color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem; border-radius: 6px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+      .page-header { margin-bottom: 1.5rem; }
+      .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+      .page-header p { font-size: 0.9rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+      /* ── Summary Cards ── */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .summary-card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .summary-icon {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1.4rem;
+        flex-shrink: 0;
+      }
+
+      .summary-icon.green { background: var(--green-50); }
+      .summary-icon.amber { background: var(--amber-50); }
+      .summary-icon.blue { background: var(--blue-50); }
+
+      .summary-info .value {
+        font-size: 1.5rem; font-weight: 700;
+        color: var(--gray-900); line-height: 1;
+        margin-bottom: 0.3rem;
+      }
+
+      .summary-info .label {
+        font-size: 0.8rem; color: var(--gray-500);
+        font-weight: 500;
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .card-header-icon {
+        width: 36px; height: 36px;
+        border-radius: 8px; background: var(--blue-50);
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1rem;
+      }
+
+      .card-header h2 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+      .card-body { padding: 1.5rem; }
+
+      /* ── Form Elements ── */
+      .form-group { margin-bottom: 1.2rem; }
+      .form-group label {
+        display: block; font-size: 0.8rem; font-weight: 600;
+        color: var(--gray-700); text-transform: uppercase;
+        letter-spacing: 0.3px; margin-bottom: 0.4rem;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%; padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300); border-radius: 8px;
+        font-size: 0.95rem; color: var(--gray-900);
+        background: var(--white); outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+      .btn-primary {
+        background: var(--blue-500); color: white;
+        border: none; padding: 0.8rem 1.5rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        width: 100%; transition: background 0.2s;
+      }
+      .btn-primary:hover { background: var(--blue-700); }
+
+      .message {
+        padding: 0.8rem 1rem; border-radius: 8px;
+        font-size: 0.9rem; margin-top: 1rem;
+        display: none;
+      }
+      .message.success { background: var(--green-50); color: #166534; border: 1px solid #bbf7d0; display: block; }
+      .message.error { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; display: block; }
+
+      /* ── Payment Items ── */
+      .payment-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        transition: background 0.15s;
+      }
+      .payment-item:last-child { border-bottom: none; }
+      .payment-item:hover { background: var(--gray-50); }
+
+      .payment-avatar {
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        background: var(--blue-50);
+        color: var(--blue-700);
+        display: flex; align-items: center;
+        justify-content: center;
+        font-size: 1.1rem; font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .payment-body { flex: 1; }
+
+      .payment-name { font-size: 0.95rem; font-weight: 600; color: var(--gray-900); margin-bottom: 0.3rem; }
+
+      .payment-meta {
+        display: flex; gap: 1rem; flex-wrap: wrap;
+      }
+      .payment-meta span { font-size: 0.82rem; color: var(--gray-500); }
+
+      .payment-amount {
+        font-size: 1.1rem; font-weight: 700;
+        color: var(--gray-900); text-align: right;
+        margin-bottom: 0.3rem;
+      }
+
+      .payment-right {
+        display: flex; flex-direction: column;
+        align-items: flex-end; gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      /* ── Badges ── */
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge-pending { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+      .badge-completed { background: var(--green-50); color: var(--green-500); border: 1px solid #a7f3d0; }
+      .badge-failed { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; }
+      .badge-refunded { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
+
+      .btn-pay {
+        background: var(--green-500); color: white;
+        border: none; padding: 0.4rem 0.9rem;
+        border-radius: 6px; cursor: pointer;
+        font-size: 0.82rem; font-weight: 600;
+        transition: background 0.15s;
+      }
+      .btn-pay:hover { background: #059669; }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+      .empty { text-align: center; color: var(--gray-500); padding: 3rem; font-size: 0.95rem; }
+
+      /* ── Modal ── */
+      .modal {
+        display: none; position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000; align-items: center; justify-content: center;
+      }
+      .modal.active { display: flex; }
+
+      .modal-content {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 2rem;
+        width: 90%; max-width: 480px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      }
+
+      .modal-header {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+
+      .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--gray-900); }
+
+      .btn-close-modal {
+        background: var(--gray-100); border: none;
+        border-radius: 6px; padding: 0.3rem 0.6rem;
+        cursor: pointer; color: var(--gray-500);
+        font-size: 1rem; transition: all 0.15s;
+      }
+      .btn-close-modal:hover { background: var(--gray-200); }
+
+      .amount-display {
+        background: var(--blue-50);
+        border: 1px solid var(--blue-100);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .amount-display .amount-label { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 0.3rem; }
+      .amount-display .amount-value { font-size: 1.8rem; font-weight: 700; color: var(--blue-700); }
+
+      .modal-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+
+      .btn-cancel-modal {
+        background: var(--white); color: var(--gray-700);
+        border: 1.5px solid var(--gray-300);
+        padding: 0.8rem; border-radius: 8px;
+        cursor: pointer; font-size: 0.95rem; font-weight: 600;
+        flex: 1; transition: all 0.15s;
+      }
+      .btn-cancel-modal:hover { background: var(--gray-50); }
+
+      .btn-confirm-pay {
+        background: var(--green-500); color: white;
+        border: none; padding: 0.8rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        flex: 2; transition: background 0.2s;
+      }
+      .btn-confirm-pay:hover { background: #059669; }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+        .summary-grid { grid-template-columns: 1fr; }
+        .form-grid { grid-template-columns: 1fr; }
+        .payment-item { flex-direction: column; align-items: flex-start; }
+        .payment-right { align-items: flex-start; flex-direction: row; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html" class="active">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <div class="page-header">
+        <h1>💳 Payments</h1>
+        <p id="page-subtitle">Manage consultation payments</p>
+      </div>
+
+      <!-- Doctor: Summary Cards -->
+      <div id="summary-section" style="display:none">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-icon green">💰</div>
+            <div class="summary-info">
+              <div class="value" id="total-earned">0</div>
+              <div class="label">Total Earned (XAF)</div>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon amber">⏳</div>
+            <div class="summary-info">
+              <div class="value" id="total-pending">0</div>
+              <div class="label">Pending (XAF)</div>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon blue">📊</div>
+            <div class="summary-info">
+              <div class="value" id="total-payments">0</div>
+              <div class="label">Total Payments</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor: Create Payment -->
+      <div class="card" id="create-payment-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-icon">➕</div>
+          <h2>Create Payment Request</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Appointment</label>
+              <select id="appointment-select">
+                <option value="">Loading appointments...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (XAF)</label>
+              <input type="number" id="payment-amount" placeholder="e.g. 5000" min="0">
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select id="payment-method">
+                <option value="mobile_money">📱 MTN Mobile Money</option>
+                <option value="mobile_money">📱 Orange Money</option>
+                <option value="cash">💵 Cash</option>
+                <option value="bank_transfer">🏦 Bank Transfer</option>
+                <option value="card">💳 Card</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Notes (optional)</label>
+              <input type="text" id="payment-notes" placeholder="Any additional notes...">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="createPayment()">💳 Send Payment Request</button>
+          <div id="create-message" class="message"></div>
+        </div>
+      </div>
+
+      <!-- Payments List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">💳</div>
+          <h2 id="payments-title">Payments</h2>
+        </div>
+        <div id="payments-list" class="loading">Loading...</div>
+      </div>
+
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="payment-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">💳 Complete Payment</div>
+          <button class="btn-close-modal" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="amount-display">
+          <div class="amount-label">Amount Due</div>
+          <div class="amount-value" id="modal-amount">0 XAF</div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--gray-500); margin-bottom:1rem">
+          Make your payment via Mobile Money or your preferred method, then enter the transaction reference below.
+        </p>
+
+        <div class="form-group">
+          <label>Transaction Reference *</label>
+          <input type="text" id="transaction-id" placeholder="e.g. MTN-123456789">
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="modal-payment-method">
+            <option value="mobile_money">📱 MTN Mobile Money</option>
+            <option value="mobile_money">📱 Orange Money</option>
+            <option value="cash">💵 Cash</option>
+            <option value="bank_transfer">🏦 Bank Transfer</option>
+            <option value="card">💳 Card</option>
+          </select>
+        </div>
+
+        <div id="modal-message" class="message"></div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+          <button class="btn-confirm-pay" onclick="confirmPayment()">✅ Confirm Payment</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      let selectedPaymentId = null
+
+      if (user.role === 'doctor') {
+        document.getElementById('create-payment-card').style.display = 'block'
+        document.getElementById('summary-section').style.display = 'block'
+        document.getElementById('payments-title').textContent = 'Payment Requests'
+        document.getElementById('page-subtitle').textContent = 'Send and track patient payment requests'
+        loadAppointments()
+        loadSummary()
+      } else {
+        document.getElementById('payments-title').textContent = 'My Payments'
+        document.getElementById('page-subtitle').textContent = 'View and complete your payments'
+      }
+
+      loadPayments()
+
+      async function loadAppointments() {
+        try {
+          const response = await fetch('/api/appointments', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const select = document.getElementById('appointment-select')
+          const confirmed = data.appointments.filter(a => a.status === 'confirmed' || a.status === 'completed')
+
+          if (confirmed.length === 0) {
+            select.innerHTML = '<option value="">No confirmed appointments</option>'
+            return
+          }
+
+          select.innerHTML = '<option value="">Select an appointment...</option>'
+          confirmed.forEach(a => {
+            select.innerHTML += `<option value="${a.id}">${a.patient_first_name} ${a.patient_last_name} — ${new Date(a.appointment_date).toLocaleDateString()}</option>`
+          })
+        } catch (err) { console.error(err) }
+      }
+
+      async function loadSummary() {
+        try {
+          const response = await fetch('/api/payments/summary', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const s = data.summary
+          document.getElementById('total-earned').textContent = Number(s.total_earned).toLocaleString()
+          document.getElementById('total-pending').textContent = Number(s.total_pending).toLocaleString()
+          document.getElementById('total-payments').textContent = s.total_payments
+        } catch (err) { console.error(err) }
+      }
+
+      async function createPayment() {
+        const msgEl = document.getElementById('create-message')
+        const appointment_id = document.getElementById('appointment-select').value
+        const amount = document.getElementById('payment-amount').value
+        const payment_method = document.getElementById('payment-method').value
+        const notes = document.getElementById('payment-notes').value
+
+        if (!appointment_id || !amount) {
+          msgEl.textContent = 'Please select an appointment and enter an amount.'
+          msgEl.className = 'message error'
+          return
+        }
+
+        try {
+          const response = await fetch('/api/payments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({
+              appointment_id: parseInt(appointment_id),
+              amount: parseFloat(amount),
+              payment_method,
+              notes
+            })
+          })
+          const data = await response.json()
+
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to create payment.'
+            msgEl.className = 'message error'
+            return
+          }
+
+          msgEl.textContent = '✅ Payment request sent successfully!'
+          msgEl.className = 'message success'
+          loadPayments()
+          loadSummary()
+
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+        }
+      }
+
+      async function loadPayments() {
+        const listEl = document.getElementById('payments-list')
+        listEl.innerHTML = '<div class="loading">Loading...</div>'
+
+        try {
+          const response = await fetch('/api/payments', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const payments = data.payments
+
+          if (payments.length === 0) {
+            listEl.innerHTML = '<div class="empty">💳 No payments yet.</div>'
+            return
+          }
+
+          listEl.innerHTML = payments.map(p => {
+            const name = user.role === 'doctor'
+              ? `${p.patient_first_name} ${p.patient_last_name}`
+              : `Dr. ${p.doctor_first_name} ${p.doctor_last_name}`
+            const initial = name[0].toUpperCase()
+
+            const payBtn = user.role === 'patient' && p.payment_status === 'pending'
+              ? `<button class="btn-pay" onclick="openPayModal(${p.id}, ${p.amount})">💳 Pay Now</button>`
+              : ''
+
+            return `
+              <div class="payment-item">
+                <div class="payment-avatar">${initial}</div>
+                <div class="payment-body">
+                  <div class="payment-name">${name}</div>
+                  <div class="payment-meta">
+                    <span>📅 ${new Date(p.appointment_date).toLocaleDateString()}</span>
+                    <span>🕐 ${p.appointment_time}</span>
+                    <span>📱 ${p.payment_method.replace('_', ' ')}</span>
+                    ${p.transaction_id ? `<span>🔖 ${p.transaction_id}</span>` : ''}
+                    ${p.paid_at ? `<span>✅ Paid ${new Date(p.paid_at).toLocaleDateString()}</span>` : ''}
+                  </div>
+                </div>
+                <div class="payment-right">
+                  <div class="payment-amount">${Number(p.amount).toLocaleString()} ${p.currency}</div>
+                  <span class="badge badge-${p.payment_status}">${p.payment_status}</span>
+                  ${payBtn}
+                </div>
+              </div>
+            `
+          }).join('')
+
+        } catch (err) {
+          listEl.innerHTML = '<div class="empty" style="color:var(--red-500)">Failed to load payments.</div>'
+        }
+      }
+
+      function openPayModal(paymentId, amount) {
+        selectedPaymentId = paymentId
+        document.getElementById('modal-amount').textContent = `${Number(amount).toLocaleString()} XAF`
+        document.getElementById('payment-modal').classList.add('active')
+      }
+
+      function closeModal() {
+        document.getElementById('payment-modal').classList.remove('active')
+        document.getElementById('transaction-id').value = ''
+        const msgEl = document.getElementById('modal-message')
+        msgEl.className = 'message'
+        msgEl.style.display = 'none'
+        selectedPaymentId = null
+      }
+
+      async function confirmPayment() {
+        const msgEl = document.getElementById('modal-message')
+        const transaction_id = document.getElementById('transaction-id').value
+        const payment_method = document.getElementById('modal-payment-method').value
+
+        if (!transaction_id) {
+          msgEl.textContent = 'Please enter your transaction reference.'
+          msgEl.className = 'message error'
+          return
+        }
+
+        try {
+          const response = await fetch(`/api/payments/${selectedPaymentId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ payment_status: 'completed', transaction_id, payment_method })
+          })
+          const data = await response.json()
+
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to confirm payment.'
+            msgEl.className = 'message error'
+            return
+          }
+
+          closeModal()
+          loadPayments()
+          if (user.role === 'doctor') loadSummary()
+
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+    </script>
+  </body>
+</html>

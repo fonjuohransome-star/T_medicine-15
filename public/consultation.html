@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consultation - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-500:#f59e0b;
+        --amber-50: #fffbeb;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.6rem; }
+      .brand-icon {
+        width: 36px; height: 36px;
+        background: var(--blue-500); color: white;
+        border-radius: 8px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: bold;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 700; color: var(--blue-900); }
+
+      .nav-links { display: flex; gap: 0.2rem; }
+      .nav-links a {
+        color: var(--gray-700); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500;
+        padding: 0.4rem 0.8rem; border-radius: 6px;
+        transition: background 0.15s;
+      }
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+
+      .btn-logout {
+        background: transparent; color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem; border-radius: 6px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--blue-500);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+        transition: color 0.15s;
+      }
+      .back-link:hover { color: var(--blue-700); }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .card-header-icon {
+        width: 36px; height: 36px;
+        border-radius: 8px; background: var(--blue-50);
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1rem;
+      }
+
+      .card-header h2 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+      .card-body { padding: 1.5rem; }
+
+      /* ── Appointment Info ── */
+      .appt-banner {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        color: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 0;
+      }
+
+      .appt-info-item label {
+        font-size: 0.75rem;
+        opacity: 0.75;
+        display: block;
+        margin-bottom: 0.2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .appt-info-item span {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .appt-reason-box {
+        grid-column: span 2;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+        padding: 0.8rem 1rem;
+        font-size: 0.88rem;
+        opacity: 0.9;
+      }
+
+      /* ── Form Elements ── */
+      .form-group { margin-bottom: 1.2rem; }
+      .form-group label {
+        display: block; font-size: 0.8rem; font-weight: 600;
+        color: var(--gray-700); text-transform: uppercase;
+        letter-spacing: 0.3px; margin-bottom: 0.4rem;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%; padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300); border-radius: 8px;
+        font-size: 0.95rem; color: var(--gray-900);
+        background: var(--white); outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+      .form-group textarea { resize: vertical; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+      /* ── Buttons ── */
+      .btn-save {
+        background: var(--blue-500); color: white;
+        border: none; padding: 0.8rem 1.5rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        flex: 1; transition: background 0.2s;
+      }
+      .btn-save:hover { background: var(--blue-700); }
+
+      .btn-complete {
+        background: var(--green-500); color: white;
+        border: none; padding: 0.8rem 1.5rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        flex: 1; transition: background 0.2s;
+      }
+      .btn-complete:hover { background: #059669; }
+
+      .btn-row { display: flex; gap: 1rem; margin-top: 0.5rem; }
+
+      /* ── Messages ── */
+      .message {
+        padding: 0.8rem 1rem; border-radius: 8px;
+        font-size: 0.9rem; margin-top: 1rem;
+        display: none;
+      }
+      .message.success { background: var(--green-50); color: #166534; border: 1px solid #bbf7d0; display: block; }
+      .message.error { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; display: block; }
+
+      /* ── Read only view ── */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .summary-item {
+        background: var(--gray-50);
+        border-radius: 10px;
+        padding: 1rem;
+      }
+
+      .summary-item label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        display: block;
+        margin-bottom: 0.3rem;
+      }
+
+      .summary-item span {
+        font-size: 0.95rem;
+        color: var(--gray-900);
+        font-weight: 500;
+      }
+
+      .readonly-field {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: 8px;
+        padding: 1rem;
+        font-size: 0.9rem;
+        color: var(--gray-700);
+        min-height: 80px;
+        line-height: 1.6;
+      }
+
+      /* ── Status badges ── */
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .badge-ongoing { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+      .badge-completed { background: var(--green-50); color: var(--green-500); border: 1px solid #a7f3d0; }
+      .badge-cancelled { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; }
+
+      /* ── Completed banner ── */
+      .completed-banner {
+        background: var(--green-50);
+        border: 1px solid #a7f3d0;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+        color: #166534;
+        font-weight: 600;
+      }
+
+      .waiting-box {
+        text-align: center;
+        padding: 3rem;
+        color: var(--gray-500);
+      }
+
+      .waiting-box .waiting-icon { font-size: 3rem; margin-bottom: 1rem; }
+      .waiting-box p { font-size: 0.95rem; }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+        .form-grid { grid-template-columns: 1fr; }
+        .appt-banner { grid-template-columns: 1fr; }
+        .appt-reason-box { grid-column: span 1; }
+        .summary-grid { grid-template-columns: 1fr; }
+        .btn-row { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <a href="appointments.html" class="back-link">← Back to Appointments</a>
+
+      <!-- Appointment Details -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">📋</div>
+          <h2>Appointment Details</h2>
+        </div>
+        <div class="card-body">
+          <div id="appointment-info" class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <!-- Consultation -->
+      <div class="card" id="consultation-card">
+        <div class="card-header">
+          <div class="card-header-icon">🩺</div>
+          <h2 id="consultation-title">Consultation</h2>
+        </div>
+        <div class="card-body">
+          <div id="consultation-content" class="loading">Loading...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      const params = new URLSearchParams(window.location.search)
+      const appointmentId = params.get('appointment_id')
+      if (!appointmentId) window.location.href = 'appointments.html'
+
+      let currentConsultation = null
+
+      async function loadPage() {
+        await loadAppointmentDetails()
+        await loadConsultation()
+      }
+
+      async function loadAppointmentDetails() {
+        try {
+          const response = await fetch('/api/appointments', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const appointment = data.appointments.find(a => a.id == appointmentId)
+
+          if (!appointment) {
+            document.getElementById('appointment-info').innerHTML = '<p style="color:var(--red-500)">Appointment not found.</p>'
+            return
+          }
+
+          const isDoctor = user.role === 'doctor'
+          const name = isDoctor
+            ? `${appointment.patient_first_name} ${appointment.patient_last_name}`
+            : `Dr. ${appointment.doctor_first_name} ${appointment.doctor_last_name}`
+          const sub = isDoctor ? 'Patient' : `${appointment.doctor_specialty || 'General'}`
+
+          document.getElementById('appointment-info').innerHTML = `
+            <div class="appt-banner">
+              <div class="appt-info-item">
+                <label>${isDoctor ? 'Patient' : 'Doctor'}</label>
+                <span>${name}</span>
+              </div>
+              <div class="appt-info-item">
+                <label>${isDoctor ? 'Role' : 'Specialty'}</label>
+                <span>${sub}</span>
+              </div>
+              <div class="appt-info-item">
+                <label>Date</label>
+                <span>📅 ${new Date(appointment.appointment_date).toLocaleDateString()}</span>
+              </div>
+              <div class="appt-info-item">
+                <label>Time</label>
+                <span>🕐 ${appointment.appointment_time}</span>
+              </div>
+              ${appointment.reason ? `<div class="appt-reason-box">📝 <strong>Reason:</strong> ${appointment.reason}</div>` : ''}
+            </div>
+          `
+        } catch (err) {
+          document.getElementById('appointment-info').innerHTML = '<p style="color:var(--red-500)">Failed to load appointment.</p>'
+        }
+      }
+
+      async function loadConsultation() {
+        try {
+          const response = await fetch('/api/consultations', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const consultation = data.consultations.find(c => c.appointment_id == appointmentId)
+
+          if (!consultation) {
+            if (user.role === 'doctor') {
+              showDoctorForm(null)
+            } else {
+              document.getElementById('consultation-content').innerHTML = `
+                <div class="waiting-box">
+                  <div class="waiting-icon">⏳</div>
+                  <p>No consultation record yet.<br>Please wait for your doctor to start the session.</p>
+                </div>
+              `
+            }
+            return
+          }
+
+          currentConsultation = consultation
+
+          if (user.role === 'doctor' && consultation.status === 'ongoing') {
+            showDoctorForm(consultation)
+          } else {
+            showReadOnlyView(consultation)
+          }
+
+        } catch (err) {
+          document.getElementById('consultation-content').innerHTML = '<p style="color:var(--red-500)">Failed to load consultation.</p>'
+        }
+      }
+
+      function showDoctorForm(consultation) {
+        document.getElementById('consultation-title').textContent = consultation ? 'Update Consultation' : 'Start Consultation'
+        document.getElementById('consultation-content').innerHTML = `
+          <div class="form-grid" style="margin-bottom:1rem">
+            <div class="form-group">
+              <label>Consultation Type</label>
+              <select id="consult-type">
+                <option value="video" ${consultation?.type === 'video' ? 'selected' : ''}>📹 Video</option>
+                <option value="audio" ${consultation?.type === 'audio' ? 'selected' : ''}>🎙️ Audio</option>
+                <option value="chat" ${consultation?.type === 'chat' ? 'selected' : ''}>💬 Chat</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Duration (minutes)</label>
+              <input type="number" id="consult-duration" min="1" placeholder="e.g. 30" value="${consultation?.duration_minutes || ''}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Consultation Notes</label>
+            <textarea id="consult-notes" rows="5" placeholder="Enter your clinical notes about this consultation...">${consultation?.notes || ''}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Diagnosis</label>
+            <textarea id="consult-diagnosis" rows="4" placeholder="Enter your diagnosis...">${consultation?.diagnosis || ''}</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn-save" onclick="saveConsultation()">💾 Save Notes</button>
+            <button class="btn-complete" onclick="completeConsultation()">✅ Complete Consultation</button>
+          </div>
+          <div id="consult-message" class="message"></div>
+        `
+      }
+
+      function showReadOnlyView(consultation) {
+        const isCompleted = consultation.status === 'completed'
+        document.getElementById('consultation-title').textContent = isCompleted ? 'Consultation Summary' : 'Consultation'
+
+        document.getElementById('consultation-content').innerHTML = `
+          ${isCompleted ? `
+          <div class="completed-banner">
+            ✅ This consultation has been completed
+          </div>` : ''}
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <label>Type</label>
+              <span>${consultation.type === 'video' ? '📹' : consultation.type === 'audio' ? '🎙️' : '💬'} ${consultation.type}</span>
+            </div>
+            <div class="summary-item">
+              <label>Duration</label>
+              <span>${consultation.duration_minutes ? consultation.duration_minutes + ' minutes' : '-'}</span>
+            </div>
+            <div class="summary-item">
+              <label>Status</label>
+              <span class="badge badge-${consultation.status}">${consultation.status}</span>
+            </div>
+            <div class="summary-item">
+              <label>Date</label>
+              <span>${new Date(consultation.created_at).toLocaleDateString()}</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="font-size:0.8rem; font-weight:600; color:var(--gray-700); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:0.4rem; display:block">Doctor's Notes</label>
+            <div class="readonly-field">${consultation.notes || 'No notes added.'}</div>
+          </div>
+
+          <div class="form-group" style="margin-top:1rem">
+            <label style="font-size:0.8rem; font-weight:600; color:var(--gray-700); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:0.4rem; display:block">Diagnosis</label>
+            <div class="readonly-field">${consultation.diagnosis || 'No diagnosis added.'}</div>
+          </div>
+        `
+      }
+
+      async function saveConsultation() {
+        const msgEl = document.getElementById('consult-message')
+        const body = {
+          appointment_id: parseInt(appointmentId),
+          type: document.getElementById('consult-type').value,
+          notes: document.getElementById('consult-notes').value,
+          diagnosis: document.getElementById('consult-diagnosis').value,
+          duration_minutes: parseInt(document.getElementById('consult-duration').value) || null
+        }
+
+        try {
+          let response
+          if (currentConsultation) {
+            response = await fetch(`/api/consultations/${currentConsultation.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify(body)
+            })
+          } else {
+            response = await fetch('/api/consultations', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify(body)
+            })
+          }
+
+          const data = await response.json()
+
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to save.'
+            msgEl.className = 'message error'
+            return
+          }
+
+          currentConsultation = data.consultation
+          msgEl.textContent = '✅ Notes saved successfully!'
+          msgEl.className = 'message success'
+
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+        }
+      }
+
+      async function completeConsultation() {
+        if (!confirm('Are you sure you want to complete this consultation?')) return
+        await saveConsultation()
+        if (!currentConsultation) return
+
+        try {
+          const response = await fetch(`/api/consultations/${currentConsultation.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ status: 'completed' })
+          })
+          const data = await response.json()
+          if (response.ok) {
+            document.getElementById('consultation-title').textContent = 'Consultation Completed'
+            showReadOnlyView(data.consultation)
+          }
+        } catch (err) { console.error(err) }
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+
+      loadPage()
+    </script>
+  </body>
+</html>

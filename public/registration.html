@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--blue-500);
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        font-weight: bold;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--blue-900);
+      }
+
+      /* ── Page ── */
+      .page {
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 0 1rem 3rem;
+      }
+
+      .page-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 0.3rem;
+        text-align: center;
+      }
+
+      .page-subtitle {
+        font-size: 0.9rem;
+        color: var(--gray-500);
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      /* ── Role Selector ── */
+      .role-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .role-btn {
+        padding: 1rem;
+        border: 2px solid var(--gray-300);
+        border-radius: 12px;
+        background: var(--white);
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .role-btn:hover {
+        border-color: var(--blue-500);
+        background: var(--blue-50);
+      }
+
+      .role-btn.active {
+        border-color: var(--blue-500);
+        background: var(--blue-50);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+      }
+
+      .role-btn .role-icon {
+        font-size: 2rem;
+      }
+
+      .role-btn .role-label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+      }
+
+      .role-btn .role-desc {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+      }
+
+      /* ── Form Card ── */
+      .form-card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+        margin-bottom: 1.5rem;
+      }
+
+      .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--blue-900);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 2px solid var(--blue-50);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .form-group {
+        margin-bottom: 0;
+      }
+
+      .form-group.full {
+        grid-column: span 2;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: var(--gray-900);
+        background: var(--white);
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        font-family: inherit;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+
+      .form-group input[readonly] {
+        background: var(--gray-50);
+        color: var(--gray-500);
+        cursor: not-allowed;
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .file-hint {
+        font-size: 0.78rem;
+        color: var(--gray-500);
+        margin-top: 0.3rem;
+        display: block;
+      }
+
+      /* ── Hidden sections ── */
+      .patient-section { display: block; }
+      .doctor-section { display: none; }
+
+      /* ── Submit ── */
+      .btn-primary {
+        width: 100%;
+        padding: 0.9rem;
+        background: var(--blue-500);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        margin-top: 0.5rem;
+      }
+
+      .btn-primary:hover { background: var(--blue-700); }
+      .btn-primary:active { transform: scale(0.99); }
+
+      .btn-secondary {
+        width: 100%;
+        padding: 0.9rem;
+        background: transparent;
+        color: var(--gray-700);
+        border: 1.5px solid var(--gray-300);
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 0.8rem;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        transition: background 0.2s, border-color 0.2s;
+      }
+
+      .btn-secondary:hover {
+        background: var(--gray-50);
+        border-color: var(--gray-500);
+      }
+
+      .form-message {
+        margin-top: 1rem;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      .form-message.error {
+        background: var(--red-50);
+        color: var(--red-500);
+        border: 1px solid #fecaca;
+      }
+
+      .form-message.success {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-group.full { grid-column: span 1; }
+        .role-selector { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+    </header>
+
+    <div class="page">
+      <h1 class="page-title">Create your account</h1>
+      <p class="page-subtitle">Join TE Medicine and take control of your health today</p>
+
+      <!-- Hidden radio inputs -->
+      <input type="radio" id="role-patient" name="role" value="patient" checked style="display:none">
+      <input type="radio" id="role-doctor" name="role" value="doctor" style="display:none">
+
+      <!-- Role Selector -->
+      <div class="role-selector">
+        <div class="role-btn active" id="btn-patient" onclick="selectRole('patient')">
+          <div class="role-icon">🧑‍⚕️</div>
+          <div class="role-label">Patient</div>
+          <div class="role-desc">I need medical care</div>
+        </div>
+        <div class="role-btn" id="btn-doctor" onclick="selectRole('doctor')">
+          <div class="role-icon">👨‍⚕️</div>
+          <div class="role-label">Doctor</div>
+          <div class="role-desc">I provide medical care</div>
+        </div>
+      </div>
+
+      <form class="reg-form" action="#" method="post" novalidate enctype="multipart/form-data">
+
+        <!-- Basic Info -->
+        <div class="form-card">
+          <div class="card-title">👤 Basic Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="first">First Name</label>
+              <input id="first" name="first_name" type="text" placeholder="Ransom" required>
+            </div>
+            <div class="form-group">
+              <label for="last">Last Name</label>
+              <input id="last" name="last_name" type="text" placeholder="Wandoh" required>
+            </div>
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" placeholder="johndoe" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input id="phone" name="phone" type="tel" placeholder="+237 6XX XXX XXX">
+            </div>
+            <div class="form-group full">
+              <label for="email">Email Address</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" placeholder="Min. 6 characters" required>
+            </div>
+            <div class="form-group">
+              <label for="confirm_password">Confirm Password</label>
+              <input id="confirm_password" name="confirm_password" type="password" placeholder="Re-enter password" required>
+            </div>
+            <div class="form-group">
+              <label for="region">Region</label>
+              <input id="region" name="region" type="text" value="West" readonly>
+            </div>
+            <div class="form-group">
+              <label for="country">Country</label>
+              <select id="country" name="country">
+                <option value="Cameroon" selected>Cameroon</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Fields -->
+        <div class="form-card patient-section" id="patient-section">
+          <div class="card-title">🏥 Health Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dob">Date of Birth</label>
+              <input id="dob" name="dob" type="date">
+            </div>
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender">
+                <option value="">Select gender</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+                <option>Prefer not to say</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="address">Address</label>
+              <input id="address" name="address" type="text" placeholder="Street address">
+            </div>
+            <div class="form-group">
+              <label for="quarter">Quarter</label>
+              <input id="quarter" name="quarter" type="text" placeholder="Your quarter">
+            </div>
+            <div class="form-group">
+              <label for="neighborhood">Neighborhood</label>
+              <input id="neighborhood" name="neighborhood" type="text" placeholder="Your neighborhood">
+            </div>
+            <div class="form-group full">
+              <label for="medhist">Medical History</label>
+              <textarea id="medhist" name="medical_history" placeholder="Any existing conditions, allergies, or past surgeries..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor Fields -->
+        <div class="form-card doctor-section" id="doctor-section">
+          <div class="card-title">🩺 Professional Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="specialty">Specialty</label>
+              <input id="specialty" name="specialty" type="text" placeholder="e.g. Cardiologist">
+            </div>
+            <div class="form-group">
+              <label for="license">License Number</label>
+              <input id="license" name="license" type="text" placeholder="Medical license number">
+            </div>
+            <div class="form-group">
+              <label for="experience">Years of Experience</label>
+              <input id="experience" name="experience" type="number" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="d-quarter">Quarter</label>
+              <input id="d-quarter" name="d_quarter" type="text" placeholder="Clinic quarter">
+            </div>
+            <div class="form-group full">
+              <label for="clinic">Clinic Address</label>
+              <input id="clinic" name="clinic_address" type="text" placeholder="Full clinic address">
+            </div>
+            <div class="form-group">
+              <label for="d-neighborhood">Neighborhood</label>
+              <input id="d-neighborhood" name="d_neighborhood" type="text" placeholder="Clinic neighborhood">
+            </div>
+            <div class="form-group full">
+              <label for="credentials">Upload Credentials</label>
+              <input id="credentials" name="credentials" type="file" accept="application/pdf,image/*">
+              <small class="file-hint">Upload your medical license or certification (PDF, JPG, PNG)</small>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" type="submit">Create Account</button>
+        <a class="btn-secondary" href="login.html">Already have an account? Sign in</a>
+
+      </form>
+
+      <div id="registration-message" class="form-message"></div>
+    </div>
+
+    <script src="register.js"></script>
+    <script>
+      function selectRole(role) {
+        document.getElementById('role-' + role).checked = true
+        document.getElementById('btn-patient').classList.toggle('active', role === 'patient')
+        document.getElementById('btn-doctor').classList.toggle('active', role === 'doctor')
+        document.getElementById('patient-section').style.display = role === 'patient' ? 'block' : 'none'
+        document.getElementById('doctor-section').style.display = role === 'doctor' ? 'block' : 'none'
+      }
+    </script>
+  </body>
+</html>

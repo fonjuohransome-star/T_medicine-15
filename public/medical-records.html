@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Medical Records - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-500:#f59e0b;
+        --amber-50: #fffbeb;
+        --teal-500: #0d9488;
+        --teal-50:  #f0fdfa;
+        --purple-500:#8b5cf6;
+        --purple-50:#f5f3ff;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.6rem; }
+      .brand-icon {
+        width: 36px; height: 36px;
+        background: var(--blue-500); color: white;
+        border-radius: 8px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: bold;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 700; color: var(--blue-900); }
+
+      .nav-links { display: flex; gap: 0.2rem; }
+      .nav-links a {
+        color: var(--gray-700); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500;
+        padding: 0.4rem 0.8rem; border-radius: 6px;
+        transition: background 0.15s;
+      }
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+
+      .btn-logout {
+        background: transparent; color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem; border-radius: 6px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+      .page-header { margin-bottom: 1.5rem; }
+      .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+      .page-header p { font-size: 0.9rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .card-header-left { display: flex; align-items: center; gap: 0.7rem; }
+
+      .card-header-icon {
+        width: 36px; height: 36px;
+        border-radius: 8px; background: var(--blue-50);
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1rem;
+      }
+
+      .card-header h2 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+      .card-body { padding: 1.5rem; }
+
+      /* ── Form Elements ── */
+      .form-group { margin-bottom: 1.2rem; }
+      .form-group label {
+        display: block; font-size: 0.8rem; font-weight: 600;
+        color: var(--gray-700); text-transform: uppercase;
+        letter-spacing: 0.3px; margin-bottom: 0.4rem;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%; padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300); border-radius: 8px;
+        font-size: 0.95rem; color: var(--gray-900);
+        background: var(--white); outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+      .form-group textarea { resize: vertical; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+      /* ── Patient Info Summary ── */
+      .patient-banner {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        color: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1.2rem;
+        align-items: center;
+      }
+
+      .patient-avatar {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex; align-items: center;
+        justify-content: center;
+        font-size: 1.5rem; font-weight: 700;
+      }
+
+      .patient-details h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+      .patient-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+      .patient-meta span { font-size: 0.85rem; opacity: 0.85; }
+
+      /* ── Tabs ── */
+      .tab-nav {
+        display: flex;
+        gap: 0.3rem;
+        background: var(--gray-100);
+        padding: 0.3rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--gray-500);
+        background: transparent;
+        transition: all 0.2s;
+      }
+
+      .tab-btn.active {
+        background: var(--white);
+        color: var(--blue-700);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+
+      /* ── Record Items ── */
+      .record-item {
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.8rem;
+        transition: box-shadow 0.2s;
+      }
+
+      .record-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+      .record-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.5rem;
+      }
+
+      .record-item h4 { font-size: 0.95rem; font-weight: 600; color: var(--gray-900); }
+      .record-item p { font-size: 0.85rem; color: var(--gray-500); margin-top: 0.3rem; }
+      .record-item .record-desc { color: var(--gray-700); margin-top: 0.5rem; font-size: 0.88rem; }
+
+      .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .badge-active { background: var(--green-50); color: var(--green-500); border: 1px solid #a7f3d0; }
+      .badge-resolved { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
+      .badge-monitoring { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+      .badge-mild { background: var(--green-50); color: var(--green-500); border: 1px solid #a7f3d0; }
+      .badge-moderate { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+      .badge-severe { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; }
+      .badge-completed { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
+      .badge-ongoing { background: var(--amber-50); color: var(--amber-500); border: 1px solid #fde68a; }
+
+      /* ── Record type icon ── */
+      .record-type-icon {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .record-item-left { display: flex; gap: 0.8rem; align-items: flex-start; }
+
+      /* ── Medication list ── */
+      .med-list { list-style: none; margin-top: 0.6rem; }
+      .med-list li {
+        padding: 0.4rem 0.8rem;
+        background: var(--gray-50);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        color: var(--gray-700);
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .med-list li::before { content: '💊'; font-size: 0.8rem; }
+
+      /* ── Buttons ── */
+      .btn-primary {
+        background: var(--blue-500); color: white;
+        border: none; padding: 0.8rem 1.5rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        width: 100%; transition: background 0.2s;
+      }
+      .btn-primary:hover { background: var(--blue-700); }
+
+      .btn-secondary {
+        background: var(--white); color: var(--gray-700);
+        border: 1.5px solid var(--gray-300);
+        padding: 0.6rem 1.2rem; border-radius: 8px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.2s;
+      }
+      .btn-secondary:hover { background: var(--gray-50); }
+
+      /* ── Messages ── */
+      .message {
+        padding: 0.8rem 1rem; border-radius: 8px;
+        font-size: 0.9rem; margin-top: 1rem;
+      }
+      .message.success { background: var(--green-50); color: #166534; border: 1px solid #bbf7d0; }
+      .message.error { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+      .empty { text-align: center; color: var(--gray-500); padding: 2.5rem; font-size: 0.95rem; }
+
+      @media print {
+        .header, .btn-primary, .btn-secondary, .nav-links,
+        .btn-logout, #add-record-card, .tab-nav { display: none; }
+        .tab-content { display: block !important; }
+        .card { box-shadow: none; }
+      }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+        .form-grid { grid-template-columns: 1fr; }
+        .patient-banner { grid-template-columns: 1fr; }
+        .patient-meta { gap: 0.8rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <div class="page-header">
+        <h1>📋 Medical Records</h1>
+        <p id="page-subtitle">Complete health history and records</p>
+      </div>
+
+      <!-- Doctor: Select Patient -->
+      <div class="card" id="patient-select-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">👤</div>
+            <h2>Select Patient</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Patient</label>
+            <select id="patient-select" onchange="loadMedicalHistory()">
+              <option value="">Select a patient...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor: Add Manual Record -->
+      <div class="card" id="add-record-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">➕</div>
+            <h2>Add Medical Record</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Record Type</label>
+              <select id="record-type">
+                <option value="allergy">🤧 Allergy</option>
+                <option value="chronic_condition">🫀 Chronic Condition</option>
+                <option value="surgery">🔪 Surgery</option>
+                <option value="vaccination">💉 Vaccination</option>
+                <option value="lab_result">🧪 Lab Result</option>
+                <option value="other">📁 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Severity</label>
+              <select id="record-severity">
+                <option value="mild">🟢 Mild</option>
+                <option value="moderate">🟡 Moderate</option>
+                <option value="severe">🔴 Severe</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Title *</label>
+              <input type="text" id="record-title" placeholder="e.g. Penicillin Allergy">
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="record-date">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="record-description" rows="3" placeholder="Describe the condition, allergy, or result..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="record-status">
+              <option value="active">Active</option>
+              <option value="resolved">Resolved</option>
+              <option value="monitoring">Monitoring</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="addRecord()">➕ Add Record</button>
+          <div id="record-message" class="message" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Medical History -->
+      <div class="card" id="history-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-header-icon">📋</div>
+            <h2>Medical History</h2>
+          </div>
+          <button class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+        </div>
+        <div class="card-body">
+
+          <!-- Patient Banner -->
+          <div id="patient-summary"></div>
+
+          <!-- Tabs -->
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('records', this)">🗂 Records</button>
+            <button class="tab-btn" onclick="switchTab('consultations', this)">🩺 Consultations</button>
+            <button class="tab-btn" onclick="switchTab('prescriptions', this)">💊 Prescriptions</button>
+          </div>
+
+          <div class="tab-content active" id="tab-records">
+            <div id="records-list" class="loading">Loading...</div>
+          </div>
+          <div class="tab-content" id="tab-consultations">
+            <div id="consultations-list" class="loading">Loading...</div>
+          </div>
+          <div class="tab-content" id="tab-prescriptions">
+            <div id="prescriptions-list" class="loading">Loading...</div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      const typeIcons = {
+        allergy: { icon: '🤧', color: '#fef2f2', border: '#fecaca' },
+        chronic_condition: { icon: '🫀', color: '#eff6ff', border: '#bfdbfe' },
+        surgery: { icon: '🔪', color: '#f5f3ff', border: '#ddd6fe' },
+        vaccination: { icon: '💉', color: '#f0fdf4', border: '#bbf7d0' },
+        lab_result: { icon: '🧪', color: '#fffbeb', border: '#fde68a' },
+        other: { icon: '📁', color: '#f9fafb', border: '#e5e7eb' }
+      }
+
+      if (user.role === 'doctor') {
+        document.getElementById('patient-select-card').style.display = 'block'
+        document.getElementById('add-record-card').style.display = 'block'
+        document.getElementById('page-subtitle').textContent = "View and manage patient health records"
+        loadPatients()
+      } else {
+        document.getElementById('history-card').style.display = 'block'
+        loadMedicalHistory()
+      }
+
+      async function loadPatients() {
+        try {
+          const response = await fetch('/api/medical-records/patients', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const select = document.getElementById('patient-select')
+          select.innerHTML = '<option value="">Select a patient...</option>'
+          data.patients.forEach(p => {
+            select.innerHTML += `<option value="${p.id}">${p.first_name} ${p.last_name} — ${p.email}</option>`
+          })
+        } catch (err) { console.error(err) }
+      }
+
+      async function loadMedicalHistory() {
+        const patientId = user.role === 'doctor'
+          ? document.getElementById('patient-select').value
+          : null
+
+        if (user.role === 'doctor' && !patientId) return
+
+        document.getElementById('history-card').style.display = 'block'
+
+        const url = user.role === 'doctor'
+          ? `/api/medical-records?patient_id=${patientId}`
+          : '/api/medical-records'
+
+        try {
+          const response = await fetch(url, {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+
+          // Patient banner
+          if (data.patient) {
+            const p = data.patient
+            const initial = ((p.first_name || '?')[0]).toUpperCase()
+            document.getElementById('patient-summary').innerHTML = `
+              <div class="patient-banner">
+                <div class="patient-avatar">${initial}</div>
+                <div class="patient-details">
+                  <h3>${p.first_name} ${p.last_name}</h3>
+                  <div class="patient-meta">
+                    <span>📧 ${p.email || '-'}</span>
+                    <span>📞 ${p.phone || '-'}</span>
+                    <span>⚥ ${p.gender || '-'}</span>
+                    <span>🎂 ${p.dob ? new Date(p.dob).toLocaleDateString() : '-'}</span>
+                    <span>📍 ${p.address || '-'}</span>
+                  </div>
+                  ${p.medical_history ? `<div style="margin-top:0.5rem; font-size:0.85rem; opacity:0.85">📝 ${p.medical_history}</div>` : ''}
+                </div>
+              </div>
+            `
+          }
+
+          // Records tab
+          const recordsList = document.getElementById('records-list')
+          if (!data.manual_records || data.manual_records.length === 0) {
+            recordsList.innerHTML = '<div class="empty">🗂 No manual records added yet.</div>'
+          } else {
+            recordsList.innerHTML = data.manual_records.map(r => {
+              const t = typeIcons[r.record_type] || typeIcons.other
+              return `
+                <div class="record-item">
+                  <div class="record-item-left">
+                    <div class="record-type-icon" style="background:${t.color}; border:1px solid ${t.border}">${t.icon}</div>
+                    <div style="flex:1">
+                      <div class="record-item-header">
+                        <h4>${r.title}</h4>
+                        <div class="badges">
+                          <span class="badge badge-${r.severity}">${r.severity}</span>
+                          <span class="badge badge-${r.status}">${r.status}</span>
+                        </div>
+                      </div>
+                      <p>Dr. ${r.doctor_first_name} ${r.doctor_last_name} &nbsp;•&nbsp; ${new Date(r.date_recorded).toLocaleDateString()}</p>
+                      ${r.description ? `<p class="record-desc">${r.description}</p>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `
+            }).join('')
+          }
+
+          // Consultations tab
+          const consultList = document.getElementById('consultations-list')
+          if (!data.consultations || data.consultations.length === 0) {
+            consultList.innerHTML = '<div class="empty">🩺 No consultations yet.</div>'
+          } else {
+            consultList.innerHTML = data.consultations.map(c => `
+              <div class="record-item">
+                <div class="record-item-left">
+                  <div class="record-type-icon" style="background:var(--blue-50); border:1px solid var(--blue-100)">🩺</div>
+                  <div style="flex:1">
+                    <div class="record-item-header">
+                      <h4>Dr. ${c.doctor_first_name} ${c.doctor_last_name}</h4>
+                      <span class="badge badge-${c.status}">${c.status}</span>
+                    </div>
+                    <p>${c.doctor_specialty || 'General'} &nbsp;•&nbsp; ${new Date(c.appointment_date).toLocaleDateString()}</p>
+                    ${c.notes ? `<p class="record-desc"><strong>Notes:</strong> ${c.notes}</p>` : ''}
+                    ${c.diagnosis ? `<p class="record-desc"><strong>Diagnosis:</strong> ${c.diagnosis}</p>` : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          }
+
+          // Prescriptions tab
+          const prescList = document.getElementById('prescriptions-list')
+          if (!data.prescriptions || data.prescriptions.length === 0) {
+            prescList.innerHTML = '<div class="empty">💊 No prescriptions yet.</div>'
+          } else {
+            prescList.innerHTML = data.prescriptions.map(p => `
+              <div class="record-item">
+                <div class="record-item-left">
+                  <div class="record-type-icon" style="background:var(--green-50); border:1px solid #a7f3d0">💊</div>
+                  <div style="flex:1">
+                    <div class="record-item-header">
+                      <h4>Dr. ${p.doctor_first_name} ${p.doctor_last_name}</h4>
+                      <span class="badge badge-${p.status}">${p.status}</span>
+                    </div>
+                    <p>${new Date(p.issue_date).toLocaleDateString()} &nbsp;•&nbsp; ${p.items.length} medication(s)</p>
+                    <ul class="med-list">
+                      ${p.items.map(item => `<li>${item.medication_name}${item.dosage ? ' — ' + item.dosage : ''}${item.frequency ? ' — ' + item.frequency : ''}</li>`).join('')}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          }
+
+        } catch (err) { console.error(err) }
+      }
+
+      async function addRecord() {
+        const msgEl = document.getElementById('record-message')
+        const patient_id = document.getElementById('patient-select').value
+
+        if (!patient_id) {
+          msgEl.textContent = 'Please select a patient first.'
+          msgEl.className = 'message error'
+          msgEl.style.display = 'block'
+          return
+        }
+
+        const body = {
+          patient_id: parseInt(patient_id),
+          record_type: document.getElementById('record-type').value,
+          title: document.getElementById('record-title').value,
+          description: document.getElementById('record-description').value,
+          date_recorded: document.getElementById('record-date').value,
+          severity: document.getElementById('record-severity').value,
+          status: document.getElementById('record-status').value
+        }
+
+        if (!body.title) {
+          msgEl.textContent = 'Please enter a title.'
+          msgEl.className = 'message error'
+          msgEl.style.display = 'block'
+          return
+        }
+
+        try {
+          const response = await fetch('/api/medical-records', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body)
+          })
+          const data = await response.json()
+
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to add record.'
+            msgEl.className = 'message error'
+            msgEl.style.display = 'block'
+            return
+          }
+
+          msgEl.textContent = '✅ Record added successfully!'
+          msgEl.className = 'message success'
+          msgEl.style.display = 'block'
+          document.getElementById('record-title').value = ''
+          document.getElementById('record-description').value = ''
+          document.getElementById('record-date').value = ''
+          loadMedicalHistory()
+
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+          msgEl.style.display = 'block'
+        }
+      }
+
+      function switchTab(tab, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'))
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+        document.getElementById(`tab-${tab}`).classList.add('active')
+        btn.classList.add('active')
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+    </script>
+  </body>
+</html>

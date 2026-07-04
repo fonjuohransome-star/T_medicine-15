@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --teal-500: #0d9488;
+        --teal-50:  #f0fdfa;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+        --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--blue-500);
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        font-weight: bold;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--blue-900);
+        letter-spacing: -0.3px;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 0.2rem;
+      }
+
+      .nav-links a {
+        color: var(--gray-700);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .nav-links a:hover {
+        background: var(--blue-50);
+        color: var(--blue-500);
+      }
+
+      .nav-links a.active {
+        background: var(--blue-50);
+        color: var(--blue-500);
+      }
+
+      .btn-logout {
+        background: transparent;
+        color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .btn-logout:hover {
+        background: var(--red-500);
+        color: white;
+      }
+
+      /* ── Layout ── */
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+
+      .page-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      /* ── Profile Sidebar ── */
+      .profile-sidebar {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .profile-banner {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        padding: 2rem 1.5rem 3.5rem;
+        position: relative;
+      }
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: white;
+        color: var(--blue-700);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        border: 3px solid rgba(255,255,255,0.3);
+        margin: 0 auto;
+      }
+
+      .profile-body {
+        padding: 1rem 1.5rem 1.5rem;
+        margin-top: -1.5rem;
+        text-align: center;
+      }
+
+      .profile-name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 0.2rem;
+      }
+
+      .profile-username {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin-bottom: 0.8rem;
+      }
+
+      .role-badge {
+        display: inline-block;
+        padding: 0.25rem 0.9rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .role-badge.patient {
+        background: var(--green-50);
+        color: var(--green-500);
+        border: 1px solid #a7f3d0;
+      }
+
+      .role-badge.doctor {
+        background: var(--blue-50);
+        color: var(--blue-700);
+        border: 1px solid var(--blue-100);
+      }
+
+      .profile-divider {
+        height: 1px;
+        background: var(--gray-100);
+        margin: 1rem 1.5rem;
+      }
+
+      .profile-stat-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        padding: 0 1.5rem 1.5rem;
+      }
+
+      .profile-stat {
+        background: var(--gray-50);
+        border-radius: 10px;
+        padding: 0.8rem;
+        text-align: center;
+      }
+
+      .profile-stat .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--blue-700);
+      }
+
+      .profile-stat .stat-label {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 0.1rem;
+      }
+
+      /* ── Quick Nav ── */
+      .quick-nav {
+        padding: 0 1rem 1.5rem;
+      }
+
+      .quick-nav-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 0 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .quick-nav a {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.65rem 0.8rem;
+        border-radius: 8px;
+        color: var(--gray-700);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .quick-nav a:hover {
+        background: var(--blue-50);
+        color: var(--blue-500);
+      }
+
+      .quick-nav a .nav-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        background: var(--gray-100);
+      }
+
+      /* ── Main Content ── */
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      /* ── Welcome Banner ── */
+      .welcome-banner {
+        background: linear-gradient(135deg, var(--blue-500), var(--blue-900));
+        border-radius: 16px;
+        padding: 1.8rem 2rem;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .welcome-banner h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+
+      .welcome-banner p {
+        font-size: 0.9rem;
+        opacity: 0.85;
+      }
+
+      .welcome-icon {
+        font-size: 3rem;
+        opacity: 0.3;
+      }
+
+      /* ── Info Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .card-header-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--blue-50);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+      }
+
+      .card-header h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+      }
+
+      .info-item label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 0.3rem;
+      }
+
+      .info-item span {
+        font-size: 0.95rem;
+        color: var(--gray-900);
+        font-weight: 500;
+      }
+
+      /* ── Quick Actions ── */
+      .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+
+      .action-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 1.2rem;
+        text-align: center;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .action-card:hover {
+        border-color: var(--blue-500);
+        box-shadow: 0 4px 12px rgba(37,99,235,0.15);
+        transform: translateY(-2px);
+      }
+
+      .action-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 0.3rem;
+      }
+
+      .action-card span {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--gray-700);
+      }
+
+      .loading {
+        text-align: center;
+        padding: 4rem;
+        color: var(--gray-500);
+      }
+
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--gray-200);
+        border-top-color: var(--blue-500);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 1rem;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      @media (max-width: 768px) {
+        .page-grid { grid-template-columns: 1fr; }
+        .actions-grid { grid-template-columns: repeat(2, 1fr); }
+        .info-grid { grid-template-columns: 1fr; }
+        .nav-links { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <div class="header-right">
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+      <div class="loading-spinner"></div>
+      Loading your dashboard...
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard-content" style="display:none">
+      <div class="page">
+        <div class="page-grid">
+
+          <!-- Sidebar -->
+          <aside>
+            <div class="profile-sidebar">
+              <div class="profile-banner">
+                <div class="avatar" id="avatar">?</div>
+              </div>
+              <div class="profile-body">
+                <div class="profile-name" id="full-name">...</div>
+                <div class="profile-username" id="username-display">...</div>
+                <span class="role-badge" id="role-badge">...</span>
+              </div>
+              <div class="profile-divider"></div>
+              <div class="profile-stat-row" id="stat-row">
+                <div class="profile-stat">
+                  <div class="stat-value" id="stat1-value">-</div>
+                  <div class="stat-label" id="stat1-label">Region</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="stat-value" id="stat2-value">-</div>
+                  <div class="stat-label" id="stat2-label">Country</div>
+                </div>
+              </div>
+              <div class="profile-divider"></div>
+              <div class="quick-nav">
+                <div class="quick-nav-title">Navigation</div>
+                <a href="appointments.html">
+                  <span class="nav-icon">📅</span> Appointments
+                </a>
+                <a href="prescription.html">
+                  <span class="nav-icon">💊</span> Prescriptions
+                </a>
+                <a href="medical-records.html">
+                  <span class="nav-icon">📋</span> Medical Records
+                </a>
+                <a href="notifications.html">
+                  <span class="nav-icon">🔔</span> Notifications
+                </a>
+                <a href="reviews.html">
+                  <span class="nav-icon">⭐</span> Reviews
+                </a>
+                <a href="payments.html">
+                  <span class="nav-icon">💳</span> Payments
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main -->
+          <main class="main-content">
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+              <div>
+                <h1 id="welcome-text">Welcome back!</h1>
+                <p id="welcome-sub">Here's your health overview for today.</p>
+              </div>
+              <div class="welcome-icon" id="welcome-icon">🏥</div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-icon">⚡</div>
+                <h2>Quick Actions</h2>
+              </div>
+              <div class="card-body">
+                <div class="actions-grid" id="actions-grid">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Info -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-icon">👤</div>
+                <h2>Personal Information</h2>
+              </div>
+              <div class="card-body">
+                <div class="info-grid">
+                  <div class="info-item"><label>Email</label><span id="email">-</span></div>
+                  <div class="info-item"><label>Phone</label><span id="phone">-</span></div>
+                  <div class="info-item"><label>Region</label><span id="region">-</span></div>
+                  <div class="info-item"><label>Country</label><span id="country">-</span></div>
+                  <div class="info-item"><label>Gender</label><span id="gender">-</span></div>
+                  <div class="info-item"><label>Date of Birth</label><span id="dob">-</span></div>
+                  <div class="info-item"><label>Address</label><span id="address">-</span></div>
+                  <div class="info-item"><label>Quarter</label><span id="quarter">-</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Doctor Professional Info -->
+            <div class="card" id="doctor-card" style="display:none">
+              <div class="card-header">
+                <div class="card-header-icon">🩺</div>
+                <h2>Professional Information</h2>
+              </div>
+              <div class="card-body">
+                <div class="info-grid">
+                  <div class="info-item"><label>Specialty</label><span id="specialty">-</span></div>
+                  <div class="info-item"><label>License Number</label><span id="license">-</span></div>
+                  <div class="info-item"><label>Years of Experience</label><span id="experience">-</span></div>
+                  <div class="info-item"><label>Clinic Address</label><span id="clinic">-</span></div>
+                  <div class="info-item"><label>Consultation Fee</label><span id="fee">-</span></div>
+                  <div class="info-item"><label>Rating</label><span id="rating">-</span></div>
+                </div>
+              </div>
+            </div>
+
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      if (!token) window.location.href = 'login.html'
+
+      async function loadDashboard() {
+        try {
+          const response = await fetch('/api/dashboard', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+
+          if (!response.ok) {
+            localStorage.removeItem('token')
+            localStorage.removeItem('user')
+            window.location.href = 'login.html'
+            return
+          }
+
+          const data = await response.json()
+          const user = data.user
+
+          // Avatar
+          const initials = ((user.first_name || user.username || '?')[0]).toUpperCase()
+          document.getElementById('avatar').textContent = initials
+
+          // Name & username
+          const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username
+          document.getElementById('full-name').textContent = fullName
+          document.getElementById('username-display').textContent = '@' + user.username
+
+          // Role badge
+          const badge = document.getElementById('role-badge')
+          badge.textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1)
+          badge.className = 'role-badge ' + user.role
+
+          // Welcome banner
+          const hour = new Date().getHours()
+          const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+          document.getElementById('welcome-text').textContent = `${greeting}, ${user.first_name || user.username}!`
+
+          if (user.role === 'doctor') {
+            document.getElementById('welcome-sub').textContent = "Here's your patient overview for today."
+            document.getElementById('welcome-icon').textContent = '🩺'
+          }
+
+          // Stats
+          document.getElementById('stat1-value').textContent = user.region || '-'
+          document.getElementById('stat2-value').textContent = user.country || '-'
+
+          // Personal info
+          document.getElementById('email').textContent = user.email || '-'
+          document.getElementById('phone').textContent = user.phone || '-'
+          document.getElementById('region').textContent = user.region || '-'
+          document.getElementById('country').textContent = user.country || '-'
+          document.getElementById('gender').textContent = user.gender || '-'
+          document.getElementById('dob').textContent = user.dob ? new Date(user.dob).toLocaleDateString() : '-'
+          document.getElementById('address').textContent = user.address || '-'
+          document.getElementById('quarter').textContent = user.quarter || '-'
+
+          // Quick actions
+          const actionsGrid = document.getElementById('actions-grid')
+          if (user.role === 'doctor') {
+            actionsGrid.innerHTML = `
+              <a class="action-card" href="appointments.html">
+                <div class="action-icon" style="background:#eff6ff">📅</div>
+                <span>Appointments</span>
+              </a>
+              <a class="action-card" href="prescription.html">
+                <div class="action-icon" style="background:#f0fdf4">💊</div>
+                <span>Prescriptions</span>
+              </a>
+              <a class="action-card" href="medical-records.html">
+                <div class="action-icon" style="background:#fdf4ff">📋</div>
+                <span>Patient Records</span>
+              </a>
+              <a class="action-card" href="payments.html">
+                <div class="action-icon" style="background:#fffbeb">💳</div>
+                <span>Payments</span>
+              </a>
+              <a class="action-card" href="reviews.html">
+                <div class="action-icon" style="background:#fff7ed">⭐</div>
+                <span>My Reviews</span>
+              </a>
+              <a class="action-card" href="notifications.html">
+                <div class="action-icon" style="background:#f0fdfa">🔔</div>
+                <span>Notifications</span>
+              </a>
+            `
+            // Doctor professional info
+            document.getElementById('doctor-card').style.display = 'block'
+            document.getElementById('specialty').textContent = user.specialty || '-'
+            document.getElementById('license').textContent = user.license_number || '-'
+            document.getElementById('experience').textContent = user.years_of_experience ? user.years_of_experience + ' years' : '-'
+            document.getElementById('clinic').textContent = user.clinic_address || '-'
+            document.getElementById('fee').textContent = user.consultation_fee ? user.consultation_fee + ' XAF' : '-'
+            document.getElementById('rating').textContent = user.rating ? '⭐ ' + user.rating : 'No ratings yet'
+          } else {
+            actionsGrid.innerHTML = `
+              <a class="action-card" href="appointments.html">
+                <div class="action-icon" style="background:#eff6ff">📅</div>
+                <span>Book Appointment</span>
+              </a>
+              <a class="action-card" href="prescription.html">
+                <div class="action-icon" style="background:#f0fdf4">💊</div>
+                <span>Prescriptions</span>
+              </a>
+              <a class="action-card" href="medical-records.html">
+                <div class="action-icon" style="background:#fdf4ff">📋</div>
+                <span>Medical Records</span>
+              </a>
+              <a class="action-card" href="payments.html">
+                <div class="action-icon" style="background:#fffbeb">💳</div>
+                <span>Payments</span>
+              </a>
+              <a class="action-card" href="reviews.html">
+                <div class="action-icon" style="background:#fff7ed">⭐</div>
+                <span>Rate Doctor</span>
+              </a>
+              <a class="action-card" href="notifications.html">
+                <div class="action-icon" style="background:#f0fdfa">🔔</div>
+                <span>Notifications</span>
+              </a>
+            `
+          }
+
+          document.getElementById('loading').style.display = 'none'
+          document.getElementById('dashboard-content').style.display = 'block'
+
+        } catch (error) {
+          console.error(error)
+          document.getElementById('loading').innerHTML = '<p style="color:#ef4444">Failed to load dashboard. Please refresh.</p>'
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+
+      loadDashboard()
+    </script>
+  </body>
+</html>

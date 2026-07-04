@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reviews - TE Medicine</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue-900: #0c2d6b;
+        --blue-700: #1a4ba8;
+        --blue-500: #2563eb;
+        --blue-100: #dbeafe;
+        --blue-50:  #eff6ff;
+        --gray-900: #111827;
+        --gray-700: #374151;
+        --gray-500: #6b7280;
+        --gray-300: #d1d5db;
+        --gray-200: #e5e7eb;
+        --gray-100: #f3f4f6;
+        --gray-50:  #f9fafb;
+        --white:    #ffffff;
+        --red-500:  #ef4444;
+        --red-50:   #fef2f2;
+        --green-500:#10b981;
+        --green-50: #f0fdf4;
+        --amber-500:#f59e0b;
+        --amber-50: #fffbeb;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        min-height: 100vh;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-300);
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.6rem; }
+      .brand-icon {
+        width: 36px; height: 36px;
+        background: var(--blue-500); color: white;
+        border-radius: 8px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: bold;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 700; color: var(--blue-900); }
+
+      .nav-links { display: flex; gap: 0.2rem; }
+      .nav-links a {
+        color: var(--gray-700); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500;
+        padding: 0.4rem 0.8rem; border-radius: 6px;
+        transition: background 0.15s;
+      }
+      .nav-links a:hover { background: var(--blue-50); color: var(--blue-500); }
+      .nav-links a.active { background: var(--blue-50); color: var(--blue-500); }
+
+      .btn-logout {
+        background: transparent; color: var(--red-500);
+        border: 1px solid var(--red-500);
+        padding: 0.4rem 1rem; border-radius: 6px;
+        cursor: pointer; font-size: 0.9rem; font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-logout:hover { background: var(--red-500); color: white; }
+
+      /* ── Page ── */
+      .page { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+      .page-header { margin-bottom: 1.5rem; }
+      .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+      .page-header p { font-size: 0.9rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .card-header-icon {
+        width: 36px; height: 36px;
+        border-radius: 8px; background: var(--amber-50);
+        display: flex; align-items: center;
+        justify-content: center; font-size: 1rem;
+      }
+
+      .card-header h2 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+      .card-body { padding: 1.5rem; }
+
+      /* ── Rating Summary (Doctor) ── */
+      .rating-summary {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 0;
+      }
+
+      .rating-big {
+        font-size: 4rem;
+        font-weight: 700;
+        color: var(--amber-500);
+        line-height: 1;
+        margin-bottom: 0.5rem;
+      }
+
+      .rating-stars {
+        font-size: 1.8rem;
+        color: var(--amber-500);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.1rem;
+      }
+
+      .rating-total {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      /* ── Write Review (Patient) ── */
+      .form-group { margin-bottom: 1.2rem; }
+      .form-group label {
+        display: block; font-size: 0.8rem; font-weight: 600;
+        color: var(--gray-700); text-transform: uppercase;
+        letter-spacing: 0.3px; margin-bottom: 0.4rem;
+      }
+      .form-group select,
+      .form-group textarea {
+        width: 100%; padding: 0.7rem 1rem;
+        border: 1.5px solid var(--gray-300); border-radius: 8px;
+        font-size: 0.95rem; color: var(--gray-900);
+        background: var(--white); outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+      }
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      }
+      .form-group textarea { resize: vertical; }
+
+      /* ── Star Rating ── */
+      .stars-input {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0.5rem 0 1rem;
+      }
+
+      .star-btn {
+        font-size: 2.5rem;
+        cursor: pointer;
+        color: var(--gray-200);
+        transition: color 0.15s, transform 0.1s;
+        background: none;
+        border: none;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .star-btn:hover { transform: scale(1.15); }
+      .star-btn.active { color: var(--amber-500); }
+
+      .rating-label {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin-left: 0.5rem;
+        align-self: center;
+      }
+
+      .btn-primary {
+        background: var(--blue-500); color: white;
+        border: none; padding: 0.8rem 1.5rem;
+        border-radius: 8px; cursor: pointer;
+        font-size: 0.95rem; font-weight: 600;
+        width: 100%; transition: background 0.2s;
+      }
+      .btn-primary:hover { background: var(--blue-700); }
+
+      .message {
+        padding: 0.8rem 1rem; border-radius: 8px;
+        font-size: 0.9rem; margin-top: 1rem;
+        display: none;
+      }
+      .message.success { background: var(--green-50); color: #166534; border: 1px solid #bbf7d0; display: block; }
+      .message.error { background: var(--red-50); color: var(--red-500); border: 1px solid #fecaca; display: block; }
+
+      /* ── Review Items ── */
+      .review-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        transition: background 0.15s;
+      }
+      .review-item:last-child { border-bottom: none; }
+      .review-item:hover { background: var(--gray-50); }
+
+      .review-avatar {
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        background: var(--blue-50);
+        color: var(--blue-700);
+        display: flex; align-items: center;
+        justify-content: center;
+        font-size: 1.1rem; font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .review-body { flex: 1; }
+
+      .review-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.3rem;
+      }
+
+      .review-name { font-size: 0.95rem; font-weight: 600; color: var(--gray-900); }
+      .review-date { font-size: 0.78rem; color: var(--gray-500); }
+
+      .review-stars {
+        color: var(--amber-500);
+        font-size: 1rem;
+        letter-spacing: 0.05rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .review-comment {
+        font-size: 0.88rem;
+        color: var(--gray-700);
+        line-height: 1.6;
+        font-style: italic;
+        background: var(--gray-50);
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        border-left: 3px solid var(--amber-500);
+        margin-top: 0.5rem;
+      }
+
+      .review-specialty {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+        margin-bottom: 0.3rem;
+      }
+
+      .loading { text-align: center; color: var(--gray-500); padding: 3rem; }
+      .empty { text-align: center; color: var(--gray-500); padding: 3rem; font-size: 0.95rem; }
+      .empty .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+
+      @media (max-width: 768px) {
+        .nav-links { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div class="brand-name">TE Medicine</div>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="prescription.html">Prescriptions</a>
+        <a href="medical-records.html">Records</a>
+        <a href="notifications.html">🔔 Notifications</a>
+        <a href="reviews.html" class="active">⭐ Reviews</a>
+        <a href="payments.html">💳 Payments</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="page">
+
+      <div class="page-header">
+        <h1>⭐ Reviews</h1>
+        <p id="page-subtitle">Patient feedback and ratings</p>
+      </div>
+
+      <!-- Doctor: Rating Summary -->
+      <div class="card" id="rating-summary-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-icon">⭐</div>
+          <h2>My Overall Rating</h2>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="rating-summary">
+            <div class="rating-big" id="avg-rating">-</div>
+            <div class="rating-stars" id="stars-display">☆☆☆☆☆</div>
+            <div class="rating-total" id="total-reviews">No reviews yet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient: Write Review -->
+      <div class="card" id="write-review-card" style="display:none">
+        <div class="card-header">
+          <div class="card-header-icon">✍️</div>
+          <h2>Rate Your Doctor</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Select Consultation</label>
+            <select id="consultation-select" onchange="checkExistingReview()">
+              <option value="">Select a completed consultation...</option>
+            </select>
+          </div>
+
+          <div id="review-form">
+            <div class="form-group">
+              <label>Your Rating</label>
+              <div style="display:flex; align-items:center">
+                <div class="stars-input" id="stars">
+                  <button class="star-btn" onclick="setRating(1)">★</button>
+                  <button class="star-btn" onclick="setRating(2)">★</button>
+                  <button class="star-btn" onclick="setRating(3)">★</button>
+                  <button class="star-btn" onclick="setRating(4)">★</button>
+                  <button class="star-btn" onclick="setRating(5)">★</button>
+                </div>
+                <span class="rating-label" id="rating-label">Select a rating</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Comment (optional)</label>
+              <textarea id="review-comment" rows="4" placeholder="Share your experience with this doctor..."></textarea>
+            </div>
+
+            <button class="btn-primary" id="submit-btn" onclick="submitReview()">⭐ Submit Review</button>
+            <div id="review-message" class="message"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">💬</div>
+          <h2 id="reviews-title">Reviews</h2>
+        </div>
+        <div id="reviews-list" class="loading">Loading...</div>
+      </div>
+
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token')
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      if (!token) window.location.href = 'login.html'
+
+      let selectedRating = 0
+
+      const ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
+
+      if (user.role === 'patient') {
+        document.getElementById('write-review-card').style.display = 'block'
+        document.getElementById('reviews-title').textContent = 'My Reviews'
+        document.getElementById('page-subtitle').textContent = 'Rate your doctors and view your reviews'
+        loadConsultations()
+      } else if (user.role === 'doctor') {
+        document.getElementById('rating-summary-card').style.display = 'block'
+        document.getElementById('reviews-title').textContent = 'Patient Reviews'
+        document.getElementById('page-subtitle').textContent = 'See what your patients say about you'
+      }
+
+      loadReviews()
+
+      async function loadConsultations() {
+        try {
+          const response = await fetch('/api/consultations', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const select = document.getElementById('consultation-select')
+          const completed = data.consultations.filter(c => c.status === 'completed')
+
+          if (completed.length === 0) {
+            select.innerHTML = '<option value="">No completed consultations yet</option>'
+            return
+          }
+
+          select.innerHTML = '<option value="">Select a completed consultation...</option>'
+          completed.forEach(c => {
+            select.innerHTML += `<option value="${c.id}">Dr. ${c.doctor_first_name} ${c.doctor_last_name} — ${new Date(c.appointment_date).toLocaleDateString()}</option>`
+          })
+        } catch (err) { console.error(err) }
+      }
+
+      async function checkExistingReview() {
+        const consultationId = document.getElementById('consultation-select').value
+        if (!consultationId) return
+
+        try {
+          const response = await fetch(`/api/reviews/check/${consultationId}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+          const msgEl = document.getElementById('review-message')
+
+          if (data.reviewed) {
+            msgEl.textContent = `✅ You already rated this consultation ${data.review.rating} stars.`
+            msgEl.className = 'message success'
+            setRating(data.review.rating)
+            document.getElementById('review-comment').value = data.review.comment || ''
+            document.getElementById('review-comment').disabled = true
+            document.getElementById('submit-btn').style.display = 'none'
+          } else {
+            msgEl.className = 'message'
+            msgEl.style.display = 'none'
+            selectedRating = 0
+            resetStars()
+            document.getElementById('review-comment').value = ''
+            document.getElementById('review-comment').disabled = false
+            document.getElementById('submit-btn').style.display = 'block'
+          }
+        } catch (err) { console.error(err) }
+      }
+
+      function setRating(rating) {
+        selectedRating = rating
+        const stars = document.querySelectorAll('.star-btn')
+        stars.forEach((star, index) => {
+          star.classList.toggle('active', index < rating)
+        })
+        document.getElementById('rating-label').textContent = ratingLabels[rating] || ''
+      }
+
+      function resetStars() {
+        document.querySelectorAll('.star-btn').forEach(s => s.classList.remove('active'))
+        document.getElementById('rating-label').textContent = 'Select a rating'
+      }
+
+      async function submitReview() {
+        const msgEl = document.getElementById('review-message')
+        const consultation_id = document.getElementById('consultation-select').value
+
+        if (!consultation_id) {
+          msgEl.textContent = 'Please select a consultation.'
+          msgEl.className = 'message error'
+          return
+        }
+        if (selectedRating === 0) {
+          msgEl.textContent = 'Please select a rating.'
+          msgEl.className = 'message error'
+          return
+        }
+
+        try {
+          const response = await fetch('/api/reviews', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({
+              consultation_id: parseInt(consultation_id),
+              rating: selectedRating,
+              comment: document.getElementById('review-comment').value || null
+            })
+          })
+          const data = await response.json()
+
+          if (!response.ok) {
+            msgEl.textContent = data.error || 'Failed to submit review.'
+            msgEl.className = 'message error'
+            return
+          }
+
+          msgEl.textContent = '✅ Review submitted successfully!'
+          msgEl.className = 'message success'
+          document.getElementById('review-comment').disabled = true
+          document.getElementById('submit-btn').style.display = 'none'
+          loadReviews()
+
+        } catch (err) {
+          msgEl.textContent = '❌ Unable to connect to server.'
+          msgEl.className = 'message error'
+        }
+      }
+
+      async function loadReviews() {
+        const listEl = document.getElementById('reviews-list')
+        listEl.innerHTML = '<div class="loading">Loading...</div>'
+
+        try {
+          const response = await fetch('/api/reviews', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+          const data = await response.json()
+
+          if (user.role === 'doctor' && data.average_rating) {
+            document.getElementById('avg-rating').textContent = data.average_rating
+            const stars = Math.round(data.average_rating)
+            document.getElementById('stars-display').textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars)
+            document.getElementById('total-reviews').textContent = `Based on ${data.total_reviews} review(s)`
+          }
+
+          const reviews = data.reviews
+
+          if (reviews.length === 0) {
+            listEl.innerHTML = `
+              <div class="empty">
+                <div class="empty-icon">⭐</div>
+                <p>No reviews yet.</p>
+              </div>
+            `
+            return
+          }
+
+          listEl.innerHTML = reviews.map(r => {
+            const name = user.role === 'doctor'
+              ? `${r.patient_first_name} ${r.patient_last_name}`
+              : `Dr. ${r.doctor_first_name} ${r.doctor_last_name}`
+            const initial = name[0].toUpperCase()
+            const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)
+            const sub = user.role === 'patient' ? (r.doctor_specialty || 'General') : ''
+
+            return `
+              <div class="review-item">
+                <div class="review-avatar">${initial}</div>
+                <div class="review-body">
+                  <div class="review-top">
+                    <div class="review-name">${name}</div>
+                    <div class="review-date">${new Date(r.appointment_date).toLocaleDateString()}</div>
+                  </div>
+                  ${sub ? `<div class="review-specialty">🏥 ${sub}</div>` : ''}
+                  <div class="review-stars">${stars}</div>
+                  ${r.comment ? `<div class="review-comment">"${r.comment}"</div>` : ''}
+                  <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--gray-500)">
+                    Reviewed on ${new Date(r.created_at).toLocaleDateString()}
+                  </div>
+                </div>
+              </div>
+            `
+          }).join('')
+
+        } catch (err) {
+          listEl.innerHTML = '<div class="empty">Failed to load reviews.</div>'
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = 'login.html'
+      }
+    </script>
+  </body>
+</html>
